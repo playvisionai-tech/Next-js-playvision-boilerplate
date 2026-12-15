@@ -125,3 +125,16 @@ fix the spec in the same change.
 ============================================================
 🚀 [Next.js Boilerplate Max](https://nextjs-boilerplate.com/nextjs-multi-tenant-saas-boilerplate) - Ship your SaaS faster with everything in this free starter, plus multi-tenancy, Stripe billing, RBAC, oRPC, Shadcn UI, and 50+ production-ready features.
 ============================================================
+
+## Relay test environments
+
+This repository ships ready for Relay v2 (`.relay/environment.yaml`, `compose.relay.yaml`,
+[docs/relay.md](docs/relay.md)). In a repository made from this template:
+
+- Before any Relay work, read `docs/relay.md`, then resolve every `RELAY-OWNER(required)` marker
+  (`grep -rn "RELAY-OWNER" .relay compose.relay.yaml docs/relay.md`) with the repository owner.
+- To finish onboarding or fix a refusal, use the company Skill "Onboard Repository on Relay"
+  (`onboard-repository-on-relay`). It runs Relay's own checks and lists what only people can do.
+- When you add a service, a secret or a seed, update `compose.relay.yaml` and
+  `.relay/environment.yaml` in the same change; seeds stay safe to re-run.
+- Never write a secret value into these files; never add `ports:`, `privileged` or host mounts.
