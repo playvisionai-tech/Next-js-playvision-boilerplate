@@ -1,0 +1,65 @@
+# Relay v2 environment for an app made from Next-js-playvision-boilerplate: Postgres, the Dockerfile's
+# migrator job, the web server. Relay rules: docs/relay.md. Secrets come from Relay as RELAY_SECRET_*.
+# Find what you must decide with: grep -rn "RELAY-OWNER" .relay compose.relay.yaml docs/relay.md
+x-database-url: &database-url postgresql://app:${RELAY_SECRET_DB_PASSWORD:?}@postgres:5432/app
+
+services:
+  web:
+    build:
+      context: .
+      target: runner
+      args:
+        # Inlined at build time (Dockerfile): this environment's own public URL.
+        NEXT_PUBLIC_APP_URL: ${RELAY_PUBLIC_URL_WEB:?}
+        # RELAY-OWNER(required): NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (a public value), from the same
+        # Clerk instance as the secret CLERK_SECRET_KEY, which never goes here. The Dockerfile
+        # default is a Clerk dev instance baked into the template.
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      CLERK_SECRET_KEY: ${RELAY_SECRET_CLERK_SECRET_KEY:?}
+      # RELAY-OWNER(optional): if the app verifies IAP's signed header (label with `iap: true`),
+      # set the audience the Skill "Onboard Repository on Relay" gives in "Private URLs with IAP":
+      # IAP_AUDIENCE: <audience from the Skill>
+      # RELAY-OWNER(optional): your own variables; secrets as ${RELAY_SECRET_<NAME>:?} only.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/readyz',{redirect:'manual'}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      migrator: { condition: service_completed_successfully }
+
+  # Job: the Dockerfile's migrator stage (drizzle-kit migrate), then exits. Runs on every Start and
+  # every /update; drizzle records applied migrations, so a re-run applies only new ones.
+  migrator:
+    build: { context: ., target: migrator }
+    restart: 'no'
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${RELAY_SECRET_DB_PASSWORD:?}
+      POSTGRES_DB: app
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres:

@@ -32,6 +32,11 @@ const aj = arcjet.withRule(
 );
 
 export default async function proxy(request: NextRequest, event: NextFetchEvent) {
+  // The readiness probe (src/app/readyz/route.ts): no bot check, sign-in or locale redirect.
+  if (request.nextUrl.pathname === '/readyz') {
+    return NextResponse.next();
+  }
+
   // Verify the request with Arcjet
   // Use `process.env` instead of Env to reduce bundle size in middleware
   if (process.env.ARCJET_KEY) {

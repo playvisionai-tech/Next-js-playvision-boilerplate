@@ -1,0 +1,20 @@
+# Relay v2 environment file (contract: playvisionai-tech/relay docs/relay-v2/interfaces.md, section 1).
+# Ships with Next-js-playvision-boilerplate; runs the template's default stack as-is. Find what you
+# must decide with: grep -rn "RELAY-OWNER" .relay compose.relay.yaml docs/relay.md
+version: 2
+compose: compose.relay.yaml
+expose:
+  # RELAY-OWNER(required): rename the label `web` to your repository name (lowercase, max 46 chars;
+  # unique on a ticket, rule L14). Rename RELAY_PUBLIC_URL_WEB in compose.relay.yaml with it.
+  # RELAY-OWNER(optional): `iap: true` makes this URL company-only; see "Private URLs with IAP" in
+  # the Skill "Onboard Repository on Relay" (docs/relay.md links it).
+  web: { service: web, port: 3000, ready: /readyz }
+# RELAY-OWNER(optional): a backend this app calls, by its Relay registry name, e.g.
+# depends_on:
+#   my-backend: {}
+# then read its declared outputs as ${RELAY_DEP_MY_BACKEND_<OUTPUT>:?} in compose.relay.yaml.
+secrets:
+  generated: [DB_PASSWORD]
+  # RELAY-OWNER(required): create and fill the real value, and approve sharing it with Relay (Skill
+  # "Onboard Repository on Relay", step 4, has the secret's name and where it lives).
+  named: [CLERK_SECRET_KEY]
