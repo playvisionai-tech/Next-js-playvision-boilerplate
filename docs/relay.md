@@ -7,8 +7,8 @@
 - **What ships:** `compose.relay.yaml` runs Postgres, then the Dockerfile's `migrator` job, then
   the `runner` image; `.relay/environment.yaml` exposes it as one public label.
   `NEXT_PUBLIC_APP_URL` is built from the environment's own URL.
-- **Ready path:** `/readyz` (`src/app/readyz/route.ts`) answers without sign-in or a locale
-  redirect (exact-path exception at the top of `src/proxy.ts`).
+- **Ready path:** `/api/readyz` (`src/app/api/readyz/route.ts`) answers without sign-in or a
+  locale redirect, because the matcher in `src/proxy.ts` skips `/api`. Keep it skipped.
 - **Seeds:** none today. `/update` keeps the database and runs every job again, so any seed you
   add must be safe to re-run.
 - **Owner markers:** `grep -rn "RELAY-OWNER" .relay compose.relay.yaml docs/relay.md`.

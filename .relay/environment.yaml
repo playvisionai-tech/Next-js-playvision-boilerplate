@@ -8,7 +8,7 @@ expose:
   # unique on a ticket, rule L14). Rename RELAY_PUBLIC_URL_WEB in compose.relay.yaml with it.
   # RELAY-OWNER(optional): `iap: true` makes this URL company-only; see "Private URLs with IAP" in
   # the Skill "Onboard Repository on Relay" (docs/relay.md links it).
-  web: { service: web, port: 3000, ready: /readyz }
+  web: { service: web, port: 3000, ready: /api/readyz }
 # RELAY-OWNER(optional): a backend this app calls, by its Relay registry name, e.g.
 # depends_on:
 #   my-backend: {}
